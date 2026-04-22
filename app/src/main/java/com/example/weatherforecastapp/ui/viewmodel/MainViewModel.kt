@@ -108,4 +108,8 @@ class MainViewModel(
             _forecast.value = null
         }
     }
+
+    fun clearError() {
+        _error.value = null
+    }
 }

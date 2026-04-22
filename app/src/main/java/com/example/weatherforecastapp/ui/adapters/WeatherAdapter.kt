@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class WeatherAdapter(
-    private val weatherResponse: WeatherResponse?
+    private var weatherResponse: WeatherResponse?
 ) : RecyclerView.Adapter<WeatherAdapter.WeatherViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WeatherViewHolder {
@@ -22,12 +22,15 @@ class WeatherAdapter(
     }
 
     override fun onBindViewHolder(holder: WeatherViewHolder, position: Int) {
-        if (weatherResponse != null) {
-            holder.bind(weatherResponse, position)
-        }
+        weatherResponse?.let { holder.bind(it, position) }
     }
 
     override fun getItemCount(): Int = weatherResponse?.daily?.time?.size ?: 0
+
+    fun updateForecast(newForecast: WeatherResponse?) {
+        weatherResponse = newForecast
+        notifyDataSetChanged()
+    }
 
     class WeatherViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvDay: TextView = itemView.findViewById(R.id.tvDay)
@@ -41,10 +44,8 @@ class WeatherAdapter(
             val weatherCode = weather.daily.weathercode[position]
 
             tvDay.text = formatDate(date)
-
+            tvTemp.text = String.format("%.0f° / %.0f°", minTemp, maxTemp)
             ivWeatherIcon.setImageResource(getWeatherIcon(weatherCode))
-
-            tvTemp.text = "$minTemp° / $maxTemp°"
         }
 
         private fun formatDate(dateString: String): String {
