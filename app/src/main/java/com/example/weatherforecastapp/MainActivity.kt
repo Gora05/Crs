@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var tvForecastTitle: TextView
     private lateinit var tvNoCitySelected: TextView
+    private lateinit var tvSelectedCity: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,13 +41,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         initViews()
-
         setupViewModel()
-
         setupRecyclerViews()
-
         setupObservers()
-
         setupAddButton()
     }
 
@@ -58,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         tvForecastTitle = findViewById(R.id.tvForecastTitle)
         tvNoCitySelected = findViewById(R.id.tvNoCitySelected)
+        tvSelectedCity = findViewById(R.id.tvSelectedCity)
     }
 
     private fun setupViewModel() {
@@ -95,11 +93,11 @@ class MainActivity : AppCompatActivity() {
     private fun setupObservers() {
         viewModel.cities.observe(this) { cities ->
             cityAdapter.updateCities(cities)
-
             if (cities.isEmpty()) {
                 tvForecastTitle.visibility = View.GONE
                 rvForecast.visibility = View.GONE
                 tvNoCitySelected.visibility = View.VISIBLE
+                tvSelectedCity.visibility = View.GONE
             }
         }
 
@@ -131,6 +129,12 @@ class MainActivity : AppCompatActivity() {
 
         viewModel.selectedCity.observe(this) { selectedCity ->
             cityAdapter.setSelectedCity(selectedCity)
+            if (selectedCity != null) {
+                tvSelectedCity.text = "Прогноз для города: ${selectedCity.name}"
+                tvSelectedCity.visibility = View.VISIBLE
+            } else {
+                tvSelectedCity.visibility = View.GONE
+            }
         }
     }
 
